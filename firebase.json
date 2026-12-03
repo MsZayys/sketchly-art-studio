@@ -1,0 +1,11 @@
+{
+  "firestore": { "rules": "firestore.rules" },
+  "hosting": {
+    "public": ".",
+    "ignore": ["firebase.json", "firestore.rules", "tests/**", "package*.json", "firebase/firestore.rules", "**/.*", "**/node_modules/**", "README.md", "docs/**", "tools/**"],
+    "headers": [
+      { "source": "**/*.@(webp|png|jpg|ico)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=604800" }] },
+      { "source": "**", "headers": [{ "key": "X-Content-Type-Options", "value": "nosniff" }, { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" }] }
+    ]
+  }
+}

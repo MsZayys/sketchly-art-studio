@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en" class="no-js">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Admin | SKETCHLY Custom Art Studio</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#FFF9F1">
+<link rel="icon" href="../assets/images/favicon.ico" sizes="any"><link rel="apple-touch-icon" href="../assets/images/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/style.css"><link rel="stylesheet" href="../css/admin.css">
+<script>document.documentElement.classList.remove('no-js')</script>
+</head>
+<body class="admin">
+
+<section class="a-login" id="login">
+  <div class="card">
+    <img src="../assets/images/logo.webp" alt="SKETCHLY logo" width="120" height="120">
+    <h1 style="font-size:1.7rem">Studio admin</h1>
+    <p class="muted small">Authorised studio account only.</p>
+    <div class="notice err" id="cfg" hidden>Firebase is not configured yet. Fill in <code>firebase/firebase-config.js</code> (see README).</div>
+    <form id="login-form" novalidate>
+      <div class="field"><label for="email">Email</label><input id="email" type="email" autocomplete="username" required></div>
+      <div class="field"><label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required></div>
+      <p class="err-msg" id="login-err" role="alert" style="display:none;margin:0 0 .8rem"></p>
+      <button class="btn btn-primary" id="login-btn" type="submit" style="width:100%">Sign in</button>
+      <p style="margin:1rem 0 0"><button class="btn btn-soft btn-sm" id="forgot" type="button">Forgot password?</button></p>
+    </form>
+    <p class="small" style="margin-top:1rem"><a href="../index.html">← Back to the website</a></p>
+  </div>
+</section>
+
+<div id="dash" hidden>
+  <header class="a-top"><div class="wrap">
+    <div class="a-bar">
+      <a class="brand" href="../index.html" title="View website"><img src="../assets/images/logo-small.webp" alt="SKETCHLY" width="48" height="48"><b>Admin</b></a>
+      <div class="who"><span id="who" class="muted"></span><a class="btn btn-soft btn-sm" href="../index.html">View site</a><button class="btn btn-ghost btn-sm" id="signout" type="button">Sign out</button></div>
+    </div>
+    <div class="a-tabs" role="tablist" aria-label="Admin sections">
+      <button role="tab" data-tab="overview" aria-selected="true">Overview</button>
+      <button role="tab" data-tab="orders" aria-selected="false">Orders</button>
+      <button role="tab" data-tab="messages" aria-selected="false">Messages<span class="tab-badge" id="c-badge" hidden></span></button>
+      <button role="tab" data-tab="contact" aria-selected="false">Contact Messages</button>
+      <button role="tab" data-tab="gallery" aria-selected="false">Gallery</button>
+      <button role="tab" data-tab="reviews" aria-selected="false">Reviews</button>
+      <button role="tab" data-tab="faq" aria-selected="false">FAQ</button>
+      <button role="tab" data-tab="settings" aria-selected="false">Site settings</button>
+    </div>
+  </div></header>
+
+  <main class="wrap">
+    <section class="panel active" id="p-overview"><h2>Overview</h2><div class="stats" id="stats"></div>
+      <p class="muted small">“Completed” counts Artwork Completed and Ready for Delivery. “Pending quotation” counts orders with no price yet that are not cancelled.</p>
+      <h3>Newest orders</h3><div class="olist" id="recent"></div></section>
+
+    <section class="panel" id="p-orders"><h2>Orders</h2>
+      <div class="tools"><input id="o-search" type="search" placeholder="Search reference, name, phone, category…" aria-label="Search orders">
+        <select id="o-status" aria-label="Filter by status"></select>
+        <select id="o-sort" aria-label="Sort orders"><option value="new">Newest first</option><option value="old">Oldest first</option></select>
+        <button class="btn btn-soft" id="o-refresh" type="button">Refresh</button></div>
+      <div class="olist" id="olist"></div></section>
+
+    <section class="panel" id="p-messages"><h2>Messages</h2>
+      <p class="muted small">Private conversations with customers. Only you can see all of them; each customer sees only their own.</p>
+      <div class="chat-layout" id="c-layout">
+        <div class="c-list" id="c-list"><div class="loading"><i></i><i></i><i></i></div></div>
+        <div class="c-pane">
+          <div class="empty" id="c-empty" style="margin:auto"><div class="big">✦</div><p>Select a conversation to read and reply.</p></div>
+          <div class="chat" id="c-thread" hidden>
+            <div class="chat-head"><button class="btn btn-soft btn-sm c-back" id="c-back" type="button">← All chats</button><div><strong id="c-name"></strong><br><span class="muted small" id="c-email"></span></div><button class="btn btn-danger btn-sm" id="c-del" type="button" style="margin-left:auto">Delete chat</button></div>
+            <div class="chat-msgs" id="c-msgs" aria-live="polite"></div>
+            <form class="chat-form" id="c-form"><div class="chat-row"><textarea id="c-text" maxlength="2000" rows="2" placeholder="Write a reply…"></textarea><button class="btn btn-primary" id="c-send" type="submit">Send</button></div></form>
+          </div>
+        </div>
+      </div>
+    </section>
+     <section class="panel" id="p-contact">
+  <h2>Contact Messages</h2>
+  <p class="muted small">Messages submitted through the website Contact Us form.</p>
+
+  <div class="tools">
+    <button class="btn btn-soft" id="cm-refresh" type="button">Refresh</button>
+  </div>
+
+  <div id="cm-list" class="alist">
+    <div class="empty">
+      <div class="big">✉</div>
+      <p>Contact messages will appear here.</p>
+    </div>
+  </div>
+</section>
+    
+    <section class="panel" id="p-gallery"><h2>Gallery</h2>
+      <form class="box" id="g-form" novalidate><h3>Upload artwork</h3>
+        <div class="row2"><div class="field"><label for="g-title">Title</label><input id="g-title" type="text" maxlength="80"></div>
+        <div class="field"><label for="g-cat">Category</label><select id="g-cat"></select></div></div>
+        <div class="field"><label for="g-desc">Description <span class="opt">(optional)</span></label><textarea id="g-desc" maxlength="400" style="min-height:80px"></textarea></div>
+        <div class="field"><label for="g-file">Image (JPG, PNG or WebP, up to 10 MB)</label><input id="g-file" type="file" accept="image/jpeg,image/png,image/webp"></div>
+        <label class="check" style="margin-bottom:1rem"><input type="checkbox" id="g-pub" checked><span>Publish immediately</span></label>
+        <button class="btn btn-primary" id="g-btn" type="submit">Upload artwork</button></form>
+      <div id="g-list"></div></section>
+
+    <section class="panel" id="p-reviews"><h2>Reviews</h2>
+      <p class="muted small">Customers can send a review only after their order is marked Delivered. New reviews stay hidden until you publish them.</p>
+      <div class="alist" id="r-list"></div>
+      <form class="box" id="r-form" novalidate style="margin-top:1.4rem"><h3>Add a review you received elsewhere</h3><p class="small muted">Only add genuine reviews from real customers.</p>
+        <div class="row2"><div class="field"><label for="r-name">Customer name</label><input id="r-name" type="text" maxlength="60"></div><div class="field"><label for="r-rating">Rating</label><select id="r-rating"><option>5</option><option>4</option><option>3</option><option>2</option><option>1</option></select></div></div>
+        <div class="field"><label for="r-text">Review text</label><textarea id="r-text" maxlength="800" style="min-height:90px"></textarea></div>
+        <button class="btn btn-primary" type="submit">Add and publish</button></form></section>
+
+    <section class="panel" id="p-faq"><h2>FAQ</h2><div class="tools"><button class="btn btn-primary" id="f-add" type="button">Add a question</button><button class="btn btn-soft" id="f-seed" type="button" hidden>Load default FAQs to edit</button></div><div class="alist" id="f-list"></div></section>
+
+    <section class="panel" id="p-settings"><h2>Site settings</h2>
+      <form class="box" id="s-form" novalidate>
+        <div class="field"><label for="s-announce">Announcement bar text</label><input id="s-announce" type="text" maxlength="160"></div>
+        <div class="row2"><div class="field"><label for="s-cur">Currency label for quotes</label><input id="s-cur" type="text" maxlength="8" placeholder="Rs."></div><div class="field"><label for="s-email">Contact email</label><input id="s-email" type="email" maxlength="120"></div></div>
+        <div class="row2"><div class="field"><label for="s-phone">Contact phone</label><input id="s-phone" type="text" maxlength="30"></div><div class="field"><label for="s-wa">WhatsApp number (with country code)</label><input id="s-wa" type="text" maxlength="30"></div></div>
+        <div class="field"><label for="s-note">Contact note <span class="opt">(e.g. reply times)</span></label><input id="s-note" type="text" maxlength="200"></div>
+        <h3>Social links <span class="muted small">(full https:// links)</span></h3>
+        <div class="row2"><div class="field"><label for="s-ig">Instagram</label><input id="s-ig" type="text" maxlength="200"></div><div class="field"><label for="s-fb">Facebook</label><input id="s-fb" type="text" maxlength="200"></div></div>
+        <div class="row2"><div class="field"><label for="s-tt">TikTok</label><input id="s-tt" type="text" maxlength="200"></div><div class="field"><label for="s-pin">Pinterest</label><input id="s-pin" type="text" maxlength="200"></div></div>
+        <div class="field"><label for="s-yt">YouTube</label><input id="s-yt" type="text" maxlength="200"></div>
+        <button class="btn btn-primary" type="submit">Save settings</button></form></section>
+  </main>
+</div>
+<script type="module" src="admin.js"></script>
+</body>
+</html>

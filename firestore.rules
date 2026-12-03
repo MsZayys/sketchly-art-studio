@@ -1,0 +1,273 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ---------- helpers ----------
+    // Admin = a signed-in user whose UID has a document in /admins (created by you in the console).
+    function isAdmin() {
+      return request.auth != null
+        && request.auth.token.email != null
+        && request.auth.token.email.lower() == 'mszayys@gmail.com'
+        && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+    function isSelf(uid) { return request.auth != null && request.auth.uid == uid; }
+    // Optional "uid" on guest-or-account orders: absent for guests, must equal the signed-in user otherwise.
+    function uidOk(d) { return !('uid' in d) || (request.auth != null && d.uid == request.auth.uid); }
+    function str(v, min, max) { return v is string && v.size() >= min && v.size() <= max; }
+
+    function validOrder(id) {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['ref','name','phone','email','category','categoryName','artType','size',
+                               'colours','quantity','instructions','delivery','deliveryArea','status',
+                               'quote','imageCount','createdAt','history','uid'])
+        && d.keys().hasAll(['ref','name','phone','email','category','categoryName','artType','size',
+                            'colours','quantity','instructions','delivery','deliveryArea','status',
+                            'quote','imageCount','createdAt','history'])
+        && d.ref == id && id.matches('SKT-[A-Z0-9]{5}-[A-Z0-9]{5}')
+        && str(d.name, 2, 80) && str(d.phone, 7, 25) && str(d.email, 0, 120)
+        && str(d.category, 1, 40) && str(d.categoryName, 1, 60) && str(d.artType, 1, 60)
+        && str(d.size, 1, 80) && str(d.colours, 0, 200) && str(d.instructions, 0, 2000)
+        && str(d.delivery, 1, 80) && str(d.deliveryArea, 0, 120)
+        && d.quantity is int && d.quantity >= 1 && d.quantity <= 20
+        && d.status == 'Request Received' && d.quote == null
+        && d.imageCount is int && d.imageCount >= 0 && d.imageCount <= 5
+        && d.createdAt == request.time
+        && d.history is list && d.history.size() == 1
+        && uidOk(d);
+    }
+
+    function validTracking(ref) {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['ref','category','status','quote','currency','createdAt','updates','vh','uid','artType'])
+        && d.keys().hasAll(['ref','category','status','quote','currency','createdAt','updates','vh'])
+        && d.ref == ref && ref.matches('SKT-[A-Z0-9]{5}-[A-Z0-9]{5}')
+        && str(d.category, 1, 60) && str(d.currency, 0, 10) && str(d.vh, 64, 64)
+        && d.status == 'Request Received' && d.quote == null
+        && d.createdAt == request.time
+        && d.updates is list && d.updates.size() == 1
+        && (!('artType' in d) || str(d.artType, 1, 60))
+        && uidOk(d);
+    }
+        function customerQuoteDecision(ref) {
+  let d = request.resource.data;
+  let changed = d.diff(resource.data).affectedKeys();
+
+  return request.auth != null
+    && resource.data.uid == request.auth.uid
+    && resource.data.quote != null
+    && resource.data.status == 'Price Quoted'
+    && !('quoteDecision' in resource.data)
+    && changed.hasOnly(['quoteDecision', 'quoteDecisionAt'])
+    && changed.hasAll(['quoteDecision', 'quoteDecisionAt'])
+    && d.quoteDecision in ['accepted', 'rejected']
+    && d.quoteDecisionAt == request.time;
+}
+    function validImage(orderId, n) {
+      let d = request.resource.data;
+      let order = get(/databases/$(database)/documents/orders/$(orderId)).data;
+      return n.matches('[0-4]')
+        && d.keys().hasOnly(['data','name','type','bytes','createdAt'])
+        && d.type == 'image/jpeg' && str(d.name, 1, 120)
+        && d.data is string && d.data.size() < 900000
+        && d.data.matches('data:image/jpeg;base64,.*')
+        && d.createdAt == request.time
+        // images can only be attached within 30 minutes of the order being created
+        && request.time < order.createdAt + duration.value(30, 'm');
+    }
+
+    // A review can only be created by a signed-in customer, for THEIR OWN order, once it is Delivered.
+    // The document id is the order reference, so there can only ever be one review per order
+    // (customers cannot update or delete reviews, so they cannot overwrite it either).
+    // It always starts unpublished/pending; only the admin can approve, reject, publish or delete.
+    function validReview() {
+      let d = request.resource.data;
+      let t = get(/databases/$(database)/documents/tracking/$(d.orderRef)).data;
+      return request.auth != null
+        && d.keys().hasOnly(['name','text','rating','orderRef','uid','published','status','createdAt'])
+        && d.keys().hasAll(['name','text','rating','orderRef','uid','published','status','createdAt'])
+        && d.uid == request.auth.uid
+        && d.orderRef is string && d.orderRef.matches('SKT-[A-Z0-9]{5}-[A-Z0-9]{5}')
+        && request.resource.id == d.orderRef
+        && ('uid' in t) && t.uid == request.auth.uid
+        && t.status == 'Delivered'
+        && d.published == false && d.status == 'pending'
+        && str(d.name, 2, 60) && str(d.text, 5, 800)
+        && d.rating is int && d.rating >= 1 && d.rating <= 5
+        && d.createdAt == request.time;
+    }
+
+      function validContactMessage() {
+  let d = request.resource.data;
+
+  return d.keys().hasOnly([
+      'name',
+      'email',
+      'orderRef',
+      'subject',
+      'message',
+      'status',
+      'createdAt'
+    ])
+    && d.keys().hasAll([
+      'name',
+      'email',
+      'subject',
+      'message',
+      'status',
+      'createdAt'
+    ])
+    && str(d.name, 2, 80)
+    && str(d.email, 5, 120)
+    && d.email.matches('.*@.*\\..*')
+    && str(d.subject, 2, 100)
+    && str(d.message, 5, 2000)
+    && (!('orderRef' in d) || str(d.orderRef, 0, 30))
+    && d.status == 'new'
+    && d.createdAt == request.time;
+}
+    // ---------- private customer <-> studio chat ----------
+    function validCustomerMsg() {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['from','text','createdAt','orderRef'])
+        && d.keys().hasAll(['from','text','createdAt'])
+        && d.from == 'customer' && str(d.text, 1, 1000) && d.createdAt == request.time
+        && (!('orderRef' in d) || str(d.orderRef, 0, 20));
+    }
+    function validAdminMsg() {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['from','text','createdAt'])
+        && d.from == 'admin' && str(d.text, 1, 2000) && d.createdAt == request.time;
+    }
+function validMessageEdit(uid) {
+  let d = request.resource.data;
+  let changed = d.diff(resource.data).affectedKeys();
+
+  return (
+      (isAdmin() && resource.data.from == 'admin')
+      || (isSelf(uid) && resource.data.from == 'customer')
+    )
+    && changed.hasOnly(['text', 'editedAt'])
+    && changed.hasAll(['text', 'editedAt'])
+    && str(d.text, 1, resource.data.from == 'admin' ? 2000 : 1000)
+    && d.editedAt == request.time
+    && d.from == resource.data.from
+    && d.createdAt == resource.data.createdAt
+    && (!('orderRef' in resource.data) || d.orderRef == resource.data.orderRef);
+}
+
+function canDeleteOwnMessage(uid) {
+  return (isAdmin() && resource.data.from == 'admin')
+    || (isSelf(uid) && resource.data.from == 'customer');
+}
+    function validChatCreate(uid) {
+      let d = request.resource.data;
+      return isSelf(uid)
+        && d.keys().hasOnly(['customerName','customerEmail','lastText','lastFrom','lastAt','unreadAdmin','unreadCustomer','createdAt'])
+        && str(d.customerName, 2, 80) && d.customerEmail == request.auth.token.email.lower()
+        && str(d.lastText, 1, 120) && d.lastFrom == 'customer' && d.lastAt == request.time && d.createdAt == request.time
+        && d.unreadAdmin == true && d.unreadCustomer == false;
+    }
+    // A customer may only (a) bump the preview/unread-for-admin fields when sending, or (b) mark their own side read.
+    function customerChatUpdate(uid) {
+      let d = request.resource.data;
+      let keys = d.diff(resource.data).affectedKeys();
+      return isSelf(uid) && (
+        (keys.hasOnly(['lastText','lastFrom','lastAt','unreadAdmin'])
+          && str(d.lastText, 1, 120) && d.lastFrom == 'customer' && d.lastAt == request.time && d.unreadAdmin == true)
+        || (keys.hasOnly(['unreadCustomer']) && d.unreadCustomer == false)
+        // refresh the preview after deleting their own latest message (cannot touch unread flags or act as admin)
+        || (keys.hasOnly(['lastText','lastFrom','lastAt'])
+          && str(d.lastText, 1, 120) && d.lastFrom == 'customer' && d.lastAt == request.time));
+    }
+
+    // ---------- collections ----------
+    match /admins/{uid} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+      allow write: if false;                       // create these in the Firebase console only
+    }
+    // Customer profiles. Sign-up creates only name/email; customers can change only their name.
+    // There is no 'role' or 'admin' field, and nothing here ever grants admin rights.
+    match /customers/{uid} {
+      allow read: if isSelf(uid) || isAdmin();
+      allow create: if isSelf(uid)
+        && request.resource.data.keys().hasOnly(['name','email','createdAt'])
+        && str(request.resource.data.name, 2, 80)
+        && request.resource.data.email == request.auth.token.email.lower()
+        && request.resource.data.createdAt == request.time;
+      allow update: if isSelf(uid)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name','updatedAt'])
+        && str(request.resource.data.name, 2, 80)
+        && request.resource.data.updatedAt == request.time;
+      allow delete: if isAdmin();
+    }
+    // One private thread per customer (document id = their uid). Only that customer and the admin can read it.
+    match /chats/{uid} {
+      allow read: if isSelf(uid) || isAdmin();
+      allow create: if validChatCreate(uid);
+      allow update: if isAdmin() || customerChatUpdate(uid);
+      allow delete: if isAdmin();
+      match /messages/{mid} {
+  allow read: if isSelf(uid) || isAdmin();
+
+  allow create: if (isAdmin() && validAdminMsg())
+    || (isSelf(uid) && validCustomerMsg());
+
+  allow update: if validMessageEdit(uid);
+
+  // own messages only. The admin may also delete customer messages ONLY as part of deleting the whole conversation
+  // (the parent chat document no longer exists after the same batch), never one by one.
+  allow delete: if canDeleteOwnMessage(uid)
+    || (isAdmin() && !existsAfter(/databases/$(database)/documents/chats/$(uid)));
+}
+    }
+    match /settings/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    match /faqs/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    match /gallery/{id} {
+      allow read: if resource.data.published == true || isAdmin();
+      allow write: if isAdmin();
+    }
+    match /reviews/{id} {
+      // public: published only. A customer can also read their OWN reviews (any status) to see approval status.
+      allow read: if resource.data.published == true || isAdmin()
+        || (request.auth != null && resource.data.get('uid', null) == request.auth.uid);
+      allow create: if isAdmin() || validReview();
+      allow update, delete: if isAdmin();
+    }
+    // Full order records (name, phone, address area, notes): admin only.
+    match /orders/{id} {
+      allow read: if isAdmin();
+      allow create: if validOrder(id);
+      allow update, delete: if isAdmin();
+
+      // Private reference images: customers can add (briefly, right after ordering); only admin can read.
+      match /images/{n} {
+        allow read: if isAdmin();
+        allow create: if validImage(id, n);
+        allow update: if false;
+        allow delete: if isAdmin();
+      }
+    }
+    // Public status record: no personal data. Readable only by exact reference (get), never listed.
+    match /tracking/{ref} {
+      allow get: if true;
+      // Admin lists everything; a signed-in customer may list ONLY records stamped with their own uid
+      // (queries must include where('uid','==',<their uid>)). Customers can never update these records.
+      allow list: if isAdmin() || (request.auth != null && resource.data.uid == request.auth.uid);
+      allow create: if validTracking(ref);
+      allow update: if isAdmin() || customerQuoteDecision(ref);
+allow delete: if isAdmin();
+    }
+    match /contactMessages/{messageId} {
+  allow read: if isAdmin();
+  allow create: if validContactMessage();
+  allow update, delete: if isAdmin();
+}
+    match /{document=**} { allow read, write: if false; }
+  }
+}

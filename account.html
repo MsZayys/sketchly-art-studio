@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My Account | SKETCHLY Custom Art Studio</title>
+<meta name="description" content="Your SKETCHLY account: profile, orders, order history, order status and quoted prices."><meta name="robots" content="noindex">
+<meta name="theme-color" content="#FFF9F1">
+<link rel="canonical" href="https://YOUR-DOMAIN.example/account.html">
+<meta property="og:type" content="website"><meta property="og:site_name" content="SKETCHLY Custom Art Studio">
+<meta property="og:title" content="My Account | SKETCHLY Custom Art Studio"><meta property="og:description" content="Your SKETCHLY account: profile, orders, order history, order status and quoted prices.">
+<meta property="og:url" content="https://YOUR-DOMAIN.example/account.html"><meta property="og:image" content="https://YOUR-DOMAIN.example/assets/images/og-image.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/images/favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="assets/images/favicon-32.png">
+<link rel="apple-touch-icon" href="assets/images/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<script>document.documentElement.classList.remove('no-js')</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div id="intro" hidden aria-hidden="true"><span class="sp" style="top:22%;left:24%">✦</span><span class="sp" style="top:30%;right:22%;animation-delay:.6s">♡</span><span class="sp" style="bottom:24%;left:30%;animation-delay:1.1s">✧</span>
+<div class="in-box"><img src="assets/images/logo.webp" alt="" width="340" height="340"><p>Your Imagination, Our Canvas.</p></div></div>
+<div class="announce"><span id="announce-text">Custom commissions are open. Every artwork is made just for you.</span></div>
+<header class="site-header"><div class="wrap"><nav class="nav" aria-label="Main">
+<a class="brand" href="index.html" aria-label="SKETCHLY home"><img src="assets/images/logo-small.webp" alt="SKETCHLY Custom Art Studio logo" width="56" height="56"><b>SKETCHLY</b></a>
+<ul class="menu" id="menu">
+<li><a href="index.html">Home</a></li><li><a href="gallery.html">Gallery</a></li>
+<li class="dd"><button class="dd-btn" type="button" aria-expanded="false" aria-haspopup="true">Categories</button><ul class="dd-menu"><li><a href="gallery.html?cat=pencil-sketches">Pencil Sketches</a></li><li><a href="gallery.html?cat=portrait-art">Portrait Art</a></li><li><a href="gallery.html?cat=watercolor-paintings">Watercolor Paintings</a></li><li><a href="gallery.html?cat=acrylic-paintings">Acrylic Paintings</a></li><li><a href="gallery.html?cat=canvas-art">Canvas Art</a></li><li><a href="gallery.html?cat=digital-illustrations">Digital Illustrations</a></li><li><a href="gallery.html?cat=character-art">Character Art</a></li><li><a href="gallery.html?cat=calligraphy">Calligraphy</a></li><li><a href="gallery.html?cat=handmade-art">Handmade Art</a></li><li><a href="gallery.html?cat=other-custom-art">Other Custom Art</a></li><li><a href="categories.html"><strong>See all categories</strong></a></li></ul></li>
+<li><a href="about.html">About</a></li>
+<li class="dd"><button class="dd-btn" type="button" aria-expanded="false" aria-haspopup="true">Help</button><ul class="dd-menu"><li><a href="track.html">Track Order</a></li><li><a href="faq.html">FAQs</a></li><li><a href="contact.html">Contact Us</a></li></ul></li>
+<li class="nav-auth"><a href="login.html">Login</a><a class="signup-link" href="signup.html">Sign Up</a></li>
+<li><a class="btn btn-primary" href="order.html">Order Artwork</a></li></ul>
+<button class="burger" id="burger" type="button" aria-label="Toggle menu" aria-expanded="false" aria-controls="menu"><i></i></button></nav></div></header>
+<main id="main">
+<section style="padding-top:2rem"><div class="wrap">
+<div class="notice err" id="config-warning" hidden role="alert">Accounts are not switched on yet because the studio's database has not been connected.</div>
+<div class="loading" id="loading" role="status" aria-label="Loading your account"><i></i><i></i><i></i></div>
+<div class="notice err" id="fatal" hidden role="alert"></div>
+<div id="dash" hidden>
+<div class="acct-head"><div><span class="hand">Your account</span><h1 id="welcome">Welcome back!</h1></div><button class="btn btn-ghost" id="logout-btn" type="button">Logout</button></div>
+<div class="acct-tabs" role="tablist" aria-label="Account sections">
+<button role="tab" data-tab="overview" aria-selected="true">Overview</button><button role="tab" data-tab="orders" aria-selected="false">My Orders</button><button role="tab" data-tab="history" aria-selected="false">Order History</button><button role="tab" data-tab="messages" aria-selected="false">Messages<span class="tab-badge" id="msg-badge" hidden></span></button><button role="tab" data-tab="reviews" aria-selected="false">My Reviews</button><button role="tab" data-tab="profile" aria-selected="false">My Profile</button></div>
+
+<div class="acct-panel active" id="t-overview"><div class="stats" id="stats"></div><h2 style="font-size:1.4rem">Your latest order</h2><div id="overview-orders"></div>
+<p><a class="btn btn-primary" href="order.html">Place a new order</a> <button class="btn btn-soft" type="button" data-goto="orders">See all my orders</button> <button class="btn btn-soft" type="button" data-goto="messages">Message the studio</button></p></div>
+
+<div class="acct-panel" id="t-orders"><h2 style="font-size:1.4rem">My Orders</h2><p class="muted">Orders that are still in progress. Select one to see its status and updates.</p><div id="orders-list"></div></div>
+
+<div class="acct-panel" id="t-history"><h2 style="font-size:1.4rem">Order History</h2><p class="muted">Delivered and cancelled orders.</p><div id="history-list"></div></div>
+
+<div class="acct-panel" id="t-messages"><h2 style="font-size:1.4rem">Messages</h2><p class="muted">A private chat with the studio. Only you and the studio can see these messages.</p>
+<div class="chat"><div class="chat-msgs" id="chat-msgs" aria-live="polite"><div class="loading"><i></i><i></i><i></i></div></div>
+<form class="chat-form" id="chat-form"><div class="chat-opts"><label class="small" for="chat-order" style="margin:0">About an order (optional)</label><select id="chat-order"><option value="">General question</option></select></div>
+<div class="chat-row"><textarea id="chat-text" maxlength="1000" rows="2" placeholder="Write your message… (Enter to send, Shift+Enter for a new line)"></textarea><button class="btn btn-primary" id="chat-send" type="submit">Send</button></div></form></div></div>
+
+<div class="acct-panel" id="t-reviews"><h2 style="font-size:1.4rem">My Reviews</h2>
+<p class="muted">Share your experience once your artwork has been delivered. One review per order. Reviews appear on the website only after the studio approves them.</p>
+<h3 style="font-size:1.1rem">Ready to review</h3><div id="rev-eligible"></div>
+<h3 style="font-size:1.1rem;margin-top:1.6rem">Your reviews</h3><div id="rev-mine"></div></div>
+
+<div class="acct-panel" id="t-profile"><h2 style="font-size:1.4rem">My Profile</h2>
+<form class="form-card" id="profile-form" style="margin:0" novalidate>
+<div class="field"><label for="p-name">Full name</label><input id="p-name" type="text" maxlength="80" autocomplete="name"><div class="err-msg">Please enter your full name.</div></div>
+<div class="field"><label for="p-email">Email</label><input id="p-email" class="readonly" type="email" readonly><div class="hint">Your email is your login and can't be changed here.</div></div>
+<p class="small muted">Member since <span id="p-since"></span></p>
+<div style="display:flex;gap:.7rem;flex-wrap:wrap"><button class="btn btn-primary" id="p-save" type="submit">Save profile</button><button class="btn btn-soft" id="p-reset" type="button">Email me a password reset link</button></div></form></div>
+</div></div></section></main>
+<footer class="site-footer"><div class="wrap"><div class="f-grid">
+<div class="f-brand"><img src="assets/images/logo.webp" alt="SKETCHLY Custom Art Studio" width="120" height="120" loading="lazy"><p>Custom artwork made by hand, just for you. Share your idea, get a personal quote, and pay when your art arrives.</p><span class="pay-note">Cash on delivery only</span></div>
+<div><h4>Explore</h4><ul><li><a href="index.html">Home</a></li><li><a href="gallery.html">Gallery</a></li><li><a href="categories.html">Categories</a></li><li><a href="order.html">Order Artwork</a></li><li><a href="track.html">Track Order</a></li><li><a href="account.html">My Account</a></li><li><a href="about.html">About Us</a></li><li><a href="faq.html">FAQs</a></li></ul></div>
+<div><h4>Art categories</h4><ul><li><a href="gallery.html?cat=pencil-sketches">Pencil Sketches</a></li><li><a href="gallery.html?cat=portrait-art">Portrait Art</a></li><li><a href="gallery.html?cat=watercolor-paintings">Watercolor Paintings</a></li><li><a href="gallery.html?cat=acrylic-paintings">Acrylic Paintings</a></li><li><a href="gallery.html?cat=canvas-art">Canvas Art</a></li><li><a href="gallery.html?cat=digital-illustrations">Digital Illustrations</a></li><li><a href="categories.html">And more…</a></li></ul></div>
+<div><h4>Contact</h4><ul class="contact-mini">
+<li data-contact-row hidden>Email: <a data-contact="email" href="#"></a></li><li data-contact-row hidden>Phone: <a data-contact="phone" href="#"></a></li><li data-contact-row hidden>WhatsApp: <a data-contact="whatsapp" href="#"></a></li>
+<li data-contact-empty class="muted small">Contact details will appear here soon. Use the <a href="contact.html">contact page</a>.</li></ul>
+<div class="social-slot" style="margin-top:.6rem"></div></div></div>
+<div class="f-bottom"><span>© <span class="yr">2026</span> SKETCHLY Custom Art Studio. All rights reserved.</span><span><a href="privacy.html">Privacy Policy</a> · <a href="terms.html">Terms and Conditions</a></span></div></div></footer>
+<script type="module" src="js/app.js"></script>
+<script type="module" src="js/account.js"></script>
+</body>
+</html>
